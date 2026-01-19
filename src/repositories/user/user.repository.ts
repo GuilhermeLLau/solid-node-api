@@ -1,0 +1,8 @@
+import { User } from "../../entities/user";
+
+export interface UserRepository {
+  save(user: User): Promise<void>;
+  find(id: string): Promise<User | null>;
+  list(): Promise<User[]>;
+  update(user: User): Promise<void>;
+}
