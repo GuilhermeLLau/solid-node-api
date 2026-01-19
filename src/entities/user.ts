@@ -69,6 +69,14 @@ export class User {
     return this.props.role === UserRole.ADMIN;
   }
 
+  public changeName(name: string) {
+    this.props.name = name;
+  }
+
+  public changeEmail(email: string) {
+    this.props.email = email;
+  }
+
   public changeRole(role: UserRole): User {
     return new User({
       ...this.props,

@@ -5,4 +5,5 @@ export interface UserRepository {
   find(id: string): Promise<User | null>;
   list(): Promise<User[]>;
   update(user: User): Promise<void>;
+  delete(id: string): Promise<void>;
 }

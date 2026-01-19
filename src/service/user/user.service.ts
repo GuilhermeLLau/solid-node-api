@@ -15,6 +15,20 @@ export type UserListOutputDTO = {
   }[];
 };
 
+export type UserFindOutputDTO = {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+};
+
+export type UpdateUserOutputDTO = {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+};
+
 export interface UserService {
   create(
     name: string,
@@ -23,4 +37,12 @@ export interface UserService {
     role: UserRole,
   ): Promise<CreateUserOutputDTO>;
   list(): Promise<UserListOutputDTO>;
+  find(id: string): Promise<UserFindOutputDTO>;
+  update(
+    id: string,
+    name: string,
+    email: string,
+    role: UserRole,
+  ): Promise<UserFindOutputDTO>;
+  delete(id: string): Promise<void>;
 }

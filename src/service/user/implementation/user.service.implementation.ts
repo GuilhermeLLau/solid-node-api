@@ -2,6 +2,7 @@ import { User, UserRole } from "../../../entities/user";
 import { UserRepository } from "../../../repositories/user/user.repository";
 import {
   CreateUserOutputDTO,
+  UserFindOutputDTO,
   UserListOutputDTO,
   UserService,
 } from "../user.service";
@@ -47,5 +48,43 @@ export class UserServiceImplementation implements UserService {
       users: usersDTO,
     };
     return output;
+  }
+
+  public async find(id: string): Promise<UserFindOutputDTO> {
+    const user = await this.repository.find(id);
+
+    if (!user) throw Error("Usuário não encontrado");
+
+    const output: UserFindOutputDTO = {
+      id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
+
+    return output;
+  }
+
+  public async update(id: string, name: string, email: string, role: UserRole) {
+    const user = await this.repository.find(id);
+    if (!user) throw Error("erro");
+    if (name) user?.changeName(name);
+    if (email) user?.changeEmail(email);
+    if (role) user?.changeRole(role);
+
+    await this.repository.update(user);
+
+    const output = {
+      id,
+      name,
+      email,
+      role,
+    };
+
+    return output;
+  }
+
+  public async delete(id: string) {
+    await this.repository.delete(id);
   }
 }
