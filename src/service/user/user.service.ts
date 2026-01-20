@@ -33,7 +33,7 @@ export interface UserService {
   create(
     name: string,
     email: string,
-    passwordHash: string,
+    password: string,
     role: UserRole,
   ): Promise<CreateUserOutputDTO>;
   list(): Promise<UserListOutputDTO>;

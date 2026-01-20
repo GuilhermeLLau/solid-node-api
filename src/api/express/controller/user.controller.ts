@@ -46,13 +46,8 @@ export class UserController {
     response.status(201).json(output);
   }
 
-  public async find(request: Request, response: Response) {
+  public async find(request: Request<UserParamsId>, response: Response) {
     const id = request.params.id;
-
-    if (!id) {
-      response.status(400).json({ error: "ID is required" });
-      return;
-    }
 
     const repository = UserRepositoryPrisma.build(prisma);
     const service = UserServiceImplementation.build(repository);

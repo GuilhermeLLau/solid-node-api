@@ -1,5 +1,6 @@
 import { User, UserRole } from "../../../entities/user";
 import { UserRepository } from "../../../repositories/user/user.repository";
+import { hashPassword } from "../../../utils/hash.util";
 import {
   CreateUserOutputDTO,
   UserFindOutputDTO,
@@ -17,9 +18,11 @@ export class UserServiceImplementation implements UserService {
   public async create(
     name: string,
     email: string,
-    passwordHash: string,
+    password: string,
     role: UserRole,
   ): Promise<CreateUserOutputDTO> {
+    const passwordHash = await hashPassword(password);
+
     const newUser = User.build(name, email, passwordHash, role);
 
     await this.repository.save(newUser);
@@ -67,10 +70,12 @@ export class UserServiceImplementation implements UserService {
 
   public async update(id: string, name: string, email: string, role: UserRole) {
     const user = await this.repository.find(id);
-    if (!user) throw Error("erro");
-    if (name) user?.changeName(name);
-    if (email) user?.changeEmail(email);
-    if (role) user?.changeRole(role);
+
+    if (!user) throw Error("Usuário não encontrado!");
+
+    if (name) user.changeName(name);
+    if (email) user.changeEmail(email);
+    if (role) user.changeRole(role);
 
     await this.repository.update(user);
 
