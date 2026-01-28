@@ -1,6 +1,8 @@
 import { ResetPasswordToken } from "../../../entities/resetPasswordToken";
 import { User, UserRole } from "../../../entities/user";
 import { IMailProvider } from "../../../providers/mailProvider/mail.provider.interface";
+import { resetPasswordTemplate } from "../../../providers/mailProvider/templates/reset-password.template";
+import { welcomeUserTemplate } from "../../../providers/mailProvider/templates/welcome-user.template";
 import { ResetPasswordTokenRepository } from "../../../repositories/resetPasswordToken/reset-password-token.repository";
 import { UserRepository } from "../../../repositories/user/user.repository";
 import { AppError } from "../../../utils/app-error.util";
@@ -50,6 +52,13 @@ export class UserServiceImplementation implements UserService {
       passwordHash: passwordHash,
       role: newUser.role,
     };
+
+    await this.mailprovider.sendMail(
+      welcomeUserTemplate({
+        name: newUser.name,
+        email: newUser.email,
+      }),
+    );
 
     // try {
     //   await this.mailprovider.sendMail({
@@ -125,7 +134,7 @@ export class UserServiceImplementation implements UserService {
   public async requestPasswordReset(email: string): Promise<void> {
     const user = await this.repository.findByEmail(email);
 
-    if (!user) throw new Error("Usuário não encontrado");
+    if (!user) throw new AppError("Algo deu errado", 400);
 
     const token = generateToken();
 
@@ -135,11 +144,19 @@ export class UserServiceImplementation implements UserService {
 
     const resetLink = resetToken.token;
 
-    await this.mailprovider.sendMail({
-      to: user.email,
-      subject: "Reset Password",
-      body: `token : ${resetLink}`,
-    });
+    await this.mailprovider.sendMail(
+      resetPasswordTemplate({
+        name: user.name,
+        email: user.email,
+        token: resetLink,
+      }),
+    );
+
+    // await this.mailprovider.sendMail({
+    //   to: user.email,
+    //   subject: "Reset Password",
+    //   body: `token : ${resetLink}`,
+    // });
   }
   public async resetPassword(
     token: string,

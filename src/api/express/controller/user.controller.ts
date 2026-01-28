@@ -138,7 +138,7 @@ export class UserController {
 
     await service.requestPasswordReset(email);
 
-    return response.status(200).json({ message: "Email enviado" });
+    return response.status(204).json({ message: "Email enviado" });
   }
 
   public async resetPassword(request: Request, response: Response) {
@@ -156,6 +156,6 @@ export class UserController {
 
     await service.resetPassword(token, newPassword);
 
-    return response.status(200).json({ message: "Senha atualizada" });
+    return response.status(204).json({ message: "Senha atualizada" });
   }
 }
