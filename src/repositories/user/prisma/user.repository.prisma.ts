@@ -17,7 +17,7 @@ export class UserRepositoryPrisma implements UserRepository {
       passwordHash: user.passwordHash,
       role: user.role,
     };
-
+    console.log(data);
     await this.prisma.user.create({
       data,
     });
@@ -33,7 +33,13 @@ export class UserRepositoryPrisma implements UserRepository {
 
     const { name, email, passwordHash, role } = user;
 
-    const updatedUser = User.with(id, name, email, passwordHash, UserRole.USER);
+    const updatedUser = User.with(
+      id,
+      name,
+      email,
+      passwordHash,
+      role as UserRole,
+    );
 
     return updatedUser;
   }
@@ -64,8 +70,8 @@ export class UserRepositoryPrisma implements UserRepository {
     const users = await this.prisma.user.findMany();
 
     const usersData: User[] = users.map((user) => {
-      const { id, name, email, passwordHash } = user;
-      return User.with(id, name, email, passwordHash, UserRole.USER);
+      const { id, name, email, passwordHash, role } = user;
+      return User.with(id, name, email, passwordHash, role as UserRole);
     });
 
     return usersData;

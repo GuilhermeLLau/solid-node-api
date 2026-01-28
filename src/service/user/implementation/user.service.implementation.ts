@@ -3,6 +3,7 @@ import { User, UserRole } from "../../../entities/user";
 import { IMailProvider } from "../../../providers/mailProvider/mail.provider.interface";
 import { ResetPasswordTokenRepository } from "../../../repositories/resetPasswordToken/reset-password-token.repository";
 import { UserRepository } from "../../../repositories/user/user.repository";
+import { generateToken } from "../../../utils/generateToken.util";
 import { hashPassword } from "../../../utils/hash.util";
 import {
   CreateUserOutputDTO,
@@ -45,19 +46,20 @@ export class UserServiceImplementation implements UserService {
     const output: CreateUserOutputDTO = {
       id: newUser.id,
       name: newUser.name,
+      passwordHash: passwordHash,
       role: newUser.role,
     };
 
-    try {
-      await this.mailprovider.sendMail({
-        to: newUser.email,
-        subject: "Bem-vindo!",
-        body: `<p>Olá <strong>${newUser.name}</strong>, seja bem-vindo!</p>`,
-      });
-      console.log("✅ Email enviado com sucesso!");
-    } catch (error) {
-      console.error("Erro ao enviar welcome email", error);
-    }
+    // try {
+    //   await this.mailprovider.sendMail({
+    //     to: newUser.email,
+    //     subject: "Bem-vindo!",
+    //     body: `<p>Olá <strong>${newUser.name}</strong>, seja bem-vindo!</p>`,
+    //   });
+    //   console.log("✅ Email enviado com sucesso!");
+    // } catch (error) {
+    //   console.error("Erro ao enviar welcome email", error);
+    // }
 
     return output;
   }
@@ -124,11 +126,13 @@ export class UserServiceImplementation implements UserService {
 
     if (!user) throw new Error("Usuário não encontrado");
 
-    const token = ResetPasswordToken.build(user.id);
+    const token = generateToken();
 
-    await this.resetPassTokenRepo.save(token);
+    const resetToken = ResetPasswordToken.build(user.id, token);
 
-    const resetLink = token.token;
+    await this.resetPassTokenRepo.save(resetToken);
+
+    const resetLink = resetToken.token;
 
     await this.mailprovider.sendMail({
       to: user.email,

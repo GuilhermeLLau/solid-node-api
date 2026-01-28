@@ -3,6 +3,7 @@ import { UserRole } from "../../entities/user";
 export type CreateUserOutputDTO = {
   id: string;
   name: string;
+  passwordHash: string;
   role: UserRole;
 };
 

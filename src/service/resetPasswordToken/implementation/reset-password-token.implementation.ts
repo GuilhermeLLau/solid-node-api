@@ -1,5 +1,6 @@
 import { ResetPasswordToken } from "../../../entities/resetPasswordToken";
 import { ResetPasswordTokenRepository } from "../../../repositories/resetPasswordToken/reset-password-token.repository";
+import { generateToken } from "../../../utils/generateToken.util";
 import {
   CreateResetPasswordTokenDTO,
   FindResetPasswordTokenDTO,
@@ -14,7 +15,8 @@ export class ResetPasswordTokenServiceImplementation implements ResetPasswordTok
   }
 
   public async create(userId: string): Promise<CreateResetPasswordTokenDTO> {
-    const newToken = ResetPasswordToken.build(userId);
+    const token = generateToken();
+    const newToken = ResetPasswordToken.build(userId, token);
 
     await this.repository.save(newToken);
 
@@ -28,16 +30,16 @@ export class ResetPasswordTokenServiceImplementation implements ResetPasswordTok
 
     return output;
   }
-  public async find(id: string): Promise<FindResetPasswordTokenDTO | null> {
-    const tokenFound = await this.repository.find(id);
+  public async find(token: string): Promise<FindResetPasswordTokenDTO | null> {
+    const tokenFound = await this.repository.findByToken(token);
 
     if (!tokenFound) {
       throw new Error("Token não encontrado");
     }
 
     const output: FindResetPasswordTokenDTO = {
-      id,
-      token: tokenFound.id,
+      id: tokenFound.id,
+      token: tokenFound.token,
       expiresAt: tokenFound.expiresAt,
       usedAt: tokenFound.usedAt,
       createdAt: tokenFound.createdAt,

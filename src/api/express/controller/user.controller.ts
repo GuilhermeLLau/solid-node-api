@@ -54,7 +54,7 @@ export class UserController {
       id: data.id,
       name,
       email,
-      passwordHash,
+      passwordHash: data.passwordHash,
       role,
     };
 

@@ -10,11 +10,11 @@ export type ResetPasswordTokenProps = {
 export class ResetPasswordToken {
   private constructor(readonly props: ResetPasswordTokenProps) {}
 
-  public static build(userId: string) {
+  public static build(userId: string, token: string) {
     const now = new Date();
     return new ResetPasswordToken({
       id: crypto.randomUUID().toString(),
-      token: crypto.randomUUID().toString(),
+      token,
       createdAt: now,
       expiresAt: new Date(now.getTime() + 30 * 60 * 1000),
       userId,

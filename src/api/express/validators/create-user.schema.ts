@@ -8,7 +8,7 @@ export const createUserSchema = z.object({
     .max(24, "Nome muito grande, máximo 24 caracteres"),
   email: z.email("Email inválido!"),
   passwordHash: z.string("Tipo de dado inválido").min(3, "Senha muito curta"),
-  role: z.enum(UserRole).default(UserRole.USER),
+  role: z.enum([UserRole.USER, UserRole.ADMIN]),
 });
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;
