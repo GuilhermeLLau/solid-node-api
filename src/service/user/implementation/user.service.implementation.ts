@@ -3,6 +3,7 @@ import { User, UserRole } from "../../../entities/user";
 import { IMailProvider } from "../../../providers/mailProvider/mail.provider.interface";
 import { ResetPasswordTokenRepository } from "../../../repositories/resetPasswordToken/reset-password-token.repository";
 import { UserRepository } from "../../../repositories/user/user.repository";
+import { AppError } from "../../../utils/app-error.util";
 import { generateToken } from "../../../utils/generateToken.util";
 import { hashPassword } from "../../../utils/hash.util";
 import {
@@ -146,14 +147,14 @@ export class UserServiceImplementation implements UserService {
   ): Promise<void> {
     const resetToken = await this.resetPassTokenRepo.findByToken(token);
 
-    if (!resetToken) throw new Error("Algo deu errado");
-
-    if (resetToken.isUsed() || resetToken.isExpired()) {
-      throw new Error("Token inválido!");
+    if (!resetToken || resetToken.isUsed() || resetToken.isExpired()) {
+      throw new AppError("Token inválido", 400);
     }
     const user = await this.repository.find(resetToken.userId);
 
-    if (!user) throw new Error("Algo deu errado");
+    if (!user) {
+      throw new AppError("Usuário não identificado", 404);
+    }
 
     const hash = await hashPassword(newPassword);
 

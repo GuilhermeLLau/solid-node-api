@@ -1,5 +1,6 @@
 import { ResetPasswordToken } from "../../../entities/resetPasswordToken";
 import { ResetPasswordTokenRepository } from "../../../repositories/resetPasswordToken/reset-password-token.repository";
+import { AppError } from "../../../utils/app-error.util";
 import { generateToken } from "../../../utils/generateToken.util";
 import {
   CreateResetPasswordTokenDTO,
@@ -34,7 +35,7 @@ export class ResetPasswordTokenServiceImplementation implements ResetPasswordTok
     const tokenFound = await this.repository.findByToken(token);
 
     if (!tokenFound) {
-      throw new Error("Token não encontrado");
+      throw new AppError("Token inválido", 404);
     }
 
     const output: FindResetPasswordTokenDTO = {
