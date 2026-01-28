@@ -45,4 +45,6 @@ export interface UserService {
     role: UserRole,
   ): Promise<UserFindOutputDTO>;
   delete(id: string): Promise<void>;
+  requestPasswordReset(email: string): Promise<void>;
+  resetPassword(token: string, newPassword: string): Promise<void>;
 }

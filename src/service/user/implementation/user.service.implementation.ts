@@ -1,4 +1,7 @@
+import { ResetPasswordToken } from "../../../entities/resetPasswordToken";
 import { User, UserRole } from "../../../entities/user";
+import { IMailProvider } from "../../../providers/mailProvider/mail.provider.interface";
+import { ResetPasswordTokenRepository } from "../../../repositories/resetPasswordToken/reset-password-token.repository";
 import { UserRepository } from "../../../repositories/user/user.repository";
 import { hashPassword } from "../../../utils/hash.util";
 import {
@@ -9,10 +12,22 @@ import {
 } from "../user.service";
 
 export class UserServiceImplementation implements UserService {
-  private constructor(readonly repository: UserRepository) {}
+  private constructor(
+    readonly repository: UserRepository,
+    readonly mailprovider: IMailProvider,
+    readonly resetPassTokenRepo: ResetPasswordTokenRepository,
+  ) {}
 
-  public static build(respository: UserRepository) {
-    return new UserServiceImplementation(respository);
+  public static build(
+    respository: UserRepository,
+    mailProvider: IMailProvider,
+    resetPassTokenRepo: ResetPasswordTokenRepository,
+  ) {
+    return new UserServiceImplementation(
+      respository,
+      mailProvider,
+      resetPassTokenRepo,
+    );
   }
 
   public async create(
@@ -32,6 +47,17 @@ export class UserServiceImplementation implements UserService {
       name: newUser.name,
       role: newUser.role,
     };
+
+    try {
+      await this.mailprovider.sendMail({
+        to: newUser.email,
+        subject: "Bem-vindo!",
+        body: `<p>Olá <strong>${newUser.name}</strong>, seja bem-vindo!</p>`,
+      });
+      console.log("✅ Email enviado com sucesso!");
+    } catch (error) {
+      console.error("Erro ao enviar welcome email", error);
+    }
 
     return output;
   }
@@ -91,5 +117,47 @@ export class UserServiceImplementation implements UserService {
 
   public async delete(id: string) {
     await this.repository.delete(id);
+  }
+
+  public async requestPasswordReset(email: string): Promise<void> {
+    const user = await this.repository.findByEmail(email);
+
+    if (!user) throw new Error("Usuário não encontrado");
+
+    const token = ResetPasswordToken.build(user.id);
+
+    await this.resetPassTokenRepo.save(token);
+
+    const resetLink = token.token;
+
+    await this.mailprovider.sendMail({
+      to: user.email,
+      subject: "Reset Password",
+      body: `token : ${resetLink}`,
+    });
+  }
+  public async resetPassword(
+    token: string,
+    newPassword: string,
+  ): Promise<void> {
+    const resetToken = await this.resetPassTokenRepo.findByToken(token);
+
+    if (!resetToken) throw new Error("Algo deu errado");
+
+    if (resetToken.isUsed() || resetToken.isExpired()) {
+      throw new Error("Token inválido!");
+    }
+    const user = await this.repository.find(resetToken.userId);
+
+    if (!user) throw new Error("Algo deu errado");
+
+    const hash = await hashPassword(newPassword);
+
+    user.changePassword(hash);
+
+    await this.repository.update(user);
+    resetToken.markAsUsed();
+
+    await this.resetPassTokenRepo.updateToken(resetToken);
   }
 }

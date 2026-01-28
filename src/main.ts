@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { ApiExpress } from "./api/express/api.express";
 import { userRoutes } from "./api/express/routes/user.routes";
 

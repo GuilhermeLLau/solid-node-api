@@ -77,10 +77,11 @@ export class User {
     this.props.email = email;
   }
 
-  public changeRole(role: UserRole): User {
-    return new User({
-      ...this.props,
-      role,
-    });
+  public changePassword(password: string) {
+    this.props.passwordHash = password;
+  }
+
+  public changeRole(role: UserRole) {
+    this.props.role = role;
   }
 }

@@ -27,5 +27,8 @@ export function userRoutes(): Router {
     controller.delete,
   );
 
+  router.post("/reset-password-request", controller.requestPasswordReset);
+  router.post("/reset-password", controller.resetPassword);
+
   return router;
 }
